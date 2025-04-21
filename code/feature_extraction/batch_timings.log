@@ -1,0 +1,11 @@
+Log file test: Batch timing will be recorded here.
+Processing batch 5 with images [5000 - 5999]
+Batch 5 took 14614.28 seconds.
+Processing batch 6 with images [6000 - 6999]
+Batch 6 took 14619.06 seconds.
+Processing batch 7 with images [7000 - 7999]
+Batch 7 took 14654.34 seconds.
+Processing batch 8 with images [8000 - 8999]
+Batch 8 took 14614.82 seconds.
+Processing batch 9 with images [9000 - 9999]
+Batch 9 took 14644.25 seconds.
