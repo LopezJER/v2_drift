@@ -2,12 +2,13 @@
 
 
 ## Feature Extraction with PCA
-The process that worked for me <\break>
-Run the feature extraction script <\break>
+The process that worked for me 
+
+Run the feature extraction script 
 ```
 ! bash texturemodel/code/run/extract_texture_feats.sh
 ```
-Note that the Python scripts associated with this bash file like texture_statistics_features()  have been modified for memory effiency, incorporating chunking and explicit garbage collecction.
+Note that the Python scripts associated with this bash file like texture_statistics_features()  have been modified for memory effiency, incorporating chunking and explicit garbage collection.
 
 In my implementation I also ran 2 batches simultaneously with Colab, without PCA yet/commenting out PCA:
 
