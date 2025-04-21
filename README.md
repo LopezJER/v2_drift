@@ -2,8 +2,8 @@
 
 
 ## Feature Extraction with PCA
-The process that worked for me \n
-Run the feature extraction script \n
+The process that worked for me <\break>
+Run the feature extraction script <\break>
 ```
 ! bash texturemodel/code/run/extract_texture_feats.sh
 ```
