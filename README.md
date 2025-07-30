@@ -1,1 +1,93 @@
-# 🧠 Characterizing Representational Drift in V2 Using a Texture-Based Model This repository contains a pipeline to extract texture features, apply PCA, map population receptive fields (pRFs), and fit a texture-based model to study representational drift in area V2. --- ## 📁 Project Structure - `texturemodel/code/run/`: Bash scripts for feature extraction, PCA, and model fitting - `pRF fits.ipynb`: Notebook for deriving and saving pRF mappings - `texturemodel/`: Codebase for computing texture statistics (with memory optimizations) --- ## 🔧 1. Feature Extraction To extract texture features, run: ```bash !bash texturemodel/code/run/extract_texture_feats.sh ``` > 📝 The underlying Python functions (e.g., `texture_statistics_features()`) have been modified for memory efficiency using chunking and explicit garbage collection. To extract two batches in parallel on Colab: ```bash !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats_second.sh ``` ⏱️ Feature extraction typically takes ~2 days per subject on Colab. Once done, uncomment the PCA-related lines in the script and rerun to save PCA-compressed features. --- ## 📉 2. Principal Component Analysis (PCA) To perform PCA on subject-specific features: ```bash !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/perform_pca.sh ``` - ✅ Subject 1 PCA is complete - ⏳ Subjects 7–8 still need to be processed --- ## 🧠 3. pRF Mapping We map NSD pRF fits to the log-polar grid of Henderson (2022) using: - **Euclidean distance** to find the nearest receptive field center - **Intersection over Union (IoU)** to match receptive field size Run this notebook to generate and save mappings: ``` pRF fits.ipynb ``` --- ## 🧩 4. Model Fitting To fit the model using PCA-compressed features and mapped pRFs: ```bash !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/fit_pyramid_prfs.sh ``` --- ## 📓 Interactive Notebook Run the full pipeline or explore interactively in Colab: 🔗 [Open in Google Colab](https://colab.research.google.com/drive/1jvlb9hXbtx8fBxSwuJ8YvPkHq3wlWBPq?authuser=2) --- ## 📌 Notes - Scripts are designed for use in Google Colab with Google Drive integration - Ensure paths match your Drive structure before execution - Feature extraction and PCA must be completed before model fitting --- ## 🧪 Citation & Acknowledgment If you use or adapt this pipeline, please cite the corresponding paper or dataset used (e.g., NSD, Henderson 2022). Add formal citation details here when available. 
+# 🧠 Characterizing Drift in V2 with Texture-Based Model
+
+This pipeline extracts texture features, applies PCA, maps receptive fields, and fits a texture-based model to analyze representational drift in area V2 of the visual cortex.
+
+---
+
+## 🔍 1. Feature Extraction
+
+This is the primary feature extraction script:
+
+```bash
+!bash texturemodel/code/run/extract_texture_feats.sh
+```
+
+Using Colab Runtime, we can only process half (~5000/10000) of a subject's NSD images. Therefore, we need to run two parallel batches assuming Colab:
+
+```bash
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats.sh (first 5000 images)
+```
+
+```bash
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats_second.sh (last 5000 images)
+```
+
+> ⚙️ The underlying Python functions (e.g., `texture_statistics_features()`) have been modified for **memory efficiency** via chunked processing and explicit garbage collection.
+
+
+⏱ **Note**: Each subject takes approximately **2 days** to process on Colab.  
+Once the raw features are saved to Drive, you can **uncomment the PCA block** and rerun the scripts.
+
+---
+
+## 📉 2. Principal Component Analysis (PCA)
+
+Run PCA on the subject-specific features using:
+
+```bash
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/perform_pca.sh
+```
+
+✅ PCA Completed: **Subject 1**  
+⏳ Pending: **Subjects 7–8**
+
+---
+
+It takes about a day to complete one subject's PCA features.
+
+## 🎯 3. pRF Fits
+
+To map NSD-derived population receptive fields onto the **log-polar grid** from Henderson (2022):
+
+- 📍 Use **Euclidean distance** to locate the closest receptive field center  
+- 🔲 Use **Intersection-over-Union (IoU)** to find the best-matching pRF size
+
+📝 Run this notebook to compute and save pRF mappings:
+
+```
+pRF fits.ipynb
+```
+
+---
+
+## 🧩 4. Model Fitting
+
+Fit the model using the PCA-compressed features and pRF mappings:
+
+```bash
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/fit_pyramid_prfs.sh
+```
+
+---
+
+## 💻 Interactive Workflow
+
+Run the full pipeline on Colab here:  
+🔗 [Open in Google Colab](https://colab.research.google.com/drive/1jvlb9hXbtx8fBxSwuJ8YvPkHq3wlWBPq?authuser=2)
+
+---
+
+## 📌 Notes
+
+- Scripts are designed for **Google Colab** with **Google Drive integration**
+- Make sure all paths in bash scripts reflect your Drive structure
+- Complete **feature extraction** and **PCA** before proceeding to model fitting
+
+---
+
+## 🧪 Citation & Acknowledgment
+
+If you use or adapt this codebase, please cite the relevant sources (e.g., **NSD dataset**, **Henderson 2022**).  
+_Citation details to be added here._
+
+---
