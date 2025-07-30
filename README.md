@@ -75,12 +75,8 @@ Fit the model using the PCA-compressed features and pRF mappings:
 !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/fit_pyramid_prfs.sh
 ```
 
----
-
-## 💻 Interactive Workflow
-
-Run the full pipeline on Colab here:  
-🔗 [Open in Google Colab](https://colab.research.google.com/drive/1jvlb9hXbtx8fBxSwuJ8YvPkHq3wlWBPq?authuser=2)
+Run a sample model fitting (Subject 1, using PCA features explaining 85 pct of the variance of the original data) on Colab here:  
+🔗 [Sample Model Fitting](https://colab.research.google.com/drive/1jvlb9hXbtx8fBxSwuJ8YvPkHq3wlWBPq?authuser=2)
 
 ---
 
