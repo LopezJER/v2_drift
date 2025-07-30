@@ -22,6 +22,12 @@ Using Colab Runtime, we can only process half (~5000/10000) of a subject's NSD i
 !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats_second.sh #(last 5000 images)
 ```
 
+Run the full pipeline on Colab here:  
+🔗 [First Batch](https://colab.research.google.com/drive/18lC0big4qsuABpeNeWgMcWgYJhgwY7pM?authuser=2)
+🔗 [Second Batch](https://colab.research.google.com/drive/13bE3FdDYKwIQ_VGpmnv7vU_0oA-KIsk5?authuser=2)
+
+---
+
 > ⚙️ The underlying Python functions (e.g., `texture_statistics_features()`) have been modified for **memory efficiency** via chunked processing and explicit garbage collection.
 
 
@@ -37,6 +43,9 @@ Run PCA on the subject-specific features using:
 ```bash
 !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/perform_pca.sh
 ```
+
+Run a sample PCA pipeline (95% variance explained) on Colab here:  
+🔗 [PCA Sample](https://colab.research.google.com/drive/1OF4xTiu8eE1GfgFYncFO3GnQvvl6yaD4?authuser=2)
 
 ✅ PCA Completed: **Subject 1**  
 ⏳ Pending: **Subjects 7–8**
@@ -54,9 +63,7 @@ To map NSD-derived population receptive fields onto the **log-polar grid** from 
 
 📝 Run this notebook to compute and save pRF mappings:
 
-```
-pRF fits.ipynb
-```
+🔗 [PCA Fits Conversion](https://colab.research.google.com/drive/1MKytna-lUt0gfrJ382kiZCHk-ZainZM-?authuser=2)
 
 ---
 
