@@ -15,11 +15,11 @@ This is the primary feature extraction script:
 Using Colab Runtime, we can only process half (~5000/10000) of a subject's NSD images. Therefore, we need to run two parallel batches assuming Colab:
 
 ```bash
-!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats.sh (first 5000 images)
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats.sh #(first 5000 images)
 ```
 
 ```bash
-!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats_second.sh (last 5000 images)
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats_second.sh #(last 5000 images)
 ```
 
 > ⚙️ The underlying Python functions (e.g., `texture_statistics_features()`) have been modified for **memory efficiency** via chunked processing and explicit garbage collection.
