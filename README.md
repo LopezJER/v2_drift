@@ -69,7 +69,7 @@ To map NSD-derived population receptive fields onto the **log-polar grid** from 
 
 📝 Run this notebook to compute and save pRF mappings:
 
-🔗 [PCA Fits Conversion](https://colab.research.google.com/drive/1MKytna-lUt0gfrJ382kiZCHk-ZainZM-?authuser=2)
+🔗 [PRF Fits Conversion](https://colab.research.google.com/drive/1MKytna-lUt0gfrJ382kiZCHk-ZainZM-?authuser=2)
 
 ---
 
