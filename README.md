@@ -27,13 +27,13 @@ To run PCA on subject-specific features:
 
 Subject 1 PCA features has already been done; Subjects 7-8's PCA still have to be performed.
 
-# 3. pRF Fits
+## 3. pRF Fits
 
 In generating the pRF fits, we derive the NSD pRF fits and map it to the log-polar grid in Henderson (2022) using Euclidean distance to find the nearest receptive field, and IOU to find the best-matching pRF size.
 
 The notebook to derive and save the pRF fits is pRF fits.ipynb
 
-# 4. Model Fitting
+## 4. Model Fitting
 
 To fit the model based on the subject-specific PCA features, run this code:
 
