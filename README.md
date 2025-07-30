@@ -2,6 +2,12 @@
 
 This pipeline extracts texture features, applies PCA, maps receptive fields, and fits a texture-based model to analyze representational drift in area V2 of the visual cortex.
 
+### 📌 Quick Navigation
+- [🔍 1. Feature Extraction](#-1-feature-extraction)
+- [📉 2. Principal Component Analysis (PCA)](#-2-principal-component-analysis-pca)
+- [🎯 3. pRF Fits](#-3-prf-fits)
+- [🧩 4. Model Fitting](#-4-model-fitting)
+
 ---
 
 ## 🔍 1. Feature Extraction
