@@ -86,11 +86,12 @@ Run a sample model fitting (Subject 1, using PCA features explaining 85 pct of t
 
 ---
 
-## 📌 Notes
+## 📌 TO-DO
 
-- Scripts are designed for **Google Colab** with **Google Drive integration**
-- Make sure all paths in bash scripts reflect your Drive structure
-- Complete **feature extraction** and **PCA** before proceeding to model fitting
+- Explain important command-line args.
+- Polish notebook.
+- Document individual source code files and notebooks.
+- Comment edited versions of Maggie's functions
 
 ---
 
@@ -100,7 +101,3 @@ If you use or adapt this codebase, please cite the relevant sources (e.g., **NSD
 _Citation details to be added here._
 
 ---
-
-### TO:DO
-- 1. Explain command line arguments
-  2. Polish notebooks
