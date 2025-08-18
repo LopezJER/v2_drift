@@ -29,11 +29,24 @@ Using Colab Runtime, we can only process half (~5000/10000) of a subject's NSD i
 
 ```bash
 !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats.sh #(first 5000 images)
-```
+``` 
 
 ```bash
 !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/extract_texture_feats_second.sh #(last 5000 images)
 ```
+
+Command Line Args
+
+subj: NSD Subject number (1, 2, 3, ..., 8)
+use_node_storage: irrelevant for Colab
+n_ori: number of orientations
+n_sf: number of spatial frequencies
+batch_size: batch size to process NSD images
+debug: 0 or 1 (debug mode)
+which_prf_grid: which of Maggie's prf grid should be used (e.g., 5 as per her paper)
+
+python3 extract_pyramid_texture_features.py --subject $subj --use_node_storage $use_node_storage --n_ori=$n_ori --n_sf=$n_sf --batch_size $batch_size --debug $debug --which_prf_grid 
+
 
 Run the full pipeline on Colab here:  
 🔗 [First Batch](https://colab.research.google.com/drive/18lC0big4qsuABpeNeWgMcWgYJhgwY7pM?authuser=2)
@@ -66,6 +79,17 @@ Run a sample PCA pipeline (95% variance explained) on Colab here:
 ---
 
 It takes about a day to complete one subject's PCA features.
+
+Command Line Args:
+
+max_pc_to_retain: Maximum principal components to retain
+min_pct_var: The minimum explained variance by the components
+pca_type: Perform PCA on high-level features only? (HL) Or on all (All)
+which_prf_grid: Which of Maggie's grids to use (e.g., 5 as per her article)
+save_weights: save PCA weights or not
+
+
+    python3 pca_texture_feats.py --subject $subject --debug $debug --max_pc_to_retain $max_pc_to_retain --min_pct_var $min_pct_var --pca_type $pca_type --which_prf_grid $which_prf_grid --min_pct_var $min_pct_var --save_weights $save_weights 
 
 ## 🎯 3. pRF Fits
 
