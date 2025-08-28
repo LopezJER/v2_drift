@@ -1,6 +1,6 @@
 # 🧠 Characterizing Drift in V2 with Texture-Based Model
 
-This pipeline extracts texture features, applies PCA, maps receptive fields, and fits a texture-based model to analyze representational drift in area V2 of the visual cortex.
+This pipeline extracts texture features, applies PCA, maps receptive fields, and fits a texture-based model to analyze representational drift in area V2 of the visual cortex. This is based on [Henderson's texture model source code](https://github.com/mmhenderson/texturemodel), which I've optimized for Colab workflows.
   
 ### 📌 Quick Navigation
 - [🔍 1. Feature Extraction](#-1-feature-extraction)
@@ -38,14 +38,13 @@ Using Colab Runtime, we can only process half (~5000/10000) of a subject's NSD i
 Command Line Args
 
 - subj: NSD Subject number (1, 2, 3, ..., 8)
-- use_node_storage: irrelevant for Colab
 - n_ori: number of orientations
 - n_sf: number of spatial frequencies
 - batch_size: batch size to process NSD images
 - debug: 0 or 1 (debug mode)
 - which_prf_grid: which of Maggie's prf grid should be used (e.g., 5 as per her paper)
 
-python3 extract_pyramid_texture_features.py --subject $subj --use_node_storage $use_node_storage --n_ori=$n_ori --n_sf=$n_sf --batch_size $batch_size --debug $debug --which_prf_grid 
+python3 extract_pyramid_texture_features.py --subject $subj --n_ori=$n_ori --n_sf=$n_sf --batch_size $batch_size --debug $debug --which_prf_grid 
 
 
 Run the full pipeline on Colab here:  
@@ -57,8 +56,7 @@ Run the full pipeline on Colab here:
 > ⚙️ The underlying Python functions (e.g., `texture_statistics_features()`) have been modified for **memory efficiency** via chunked processing and explicit garbage collection.
 
 
-⏱ **Note**: Each subject takes approximately **2 days** to process on Colab.  
-Once the raw features are saved to Drive, you can **uncomment the PCA block** and rerun the scripts.
+⏱ **Note**: Each subjects' features takes approximately **2 days** to process on Colab.  In one Colab session, I do only feature extraction (no PCA yet), because it will take too long for Colab runtime.
 
 ---
 
@@ -84,7 +82,7 @@ Command Line Args:
 
 - max_pc_to_retain: Maximum principal components to retain
 - min_pct_var: The minimum explained variance by the components
-- pca_type: Perform PCA on high-level features only? (HL) Or on all (All)
+- pca_type: Perform PCA on high-level features only? (HL) Or on all (all)
 - which_prf_grid: Which of Maggie's grids to use (e.g., 5 as per her article)
 - save_weights: save PCA weights or not
 
