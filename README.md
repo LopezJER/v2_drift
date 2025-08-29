@@ -10,8 +10,6 @@ This pipeline extracts texture features, applies PCA, maps receptive fields, and
 
 ---
 ## 📌 TO-DO
-- Implement both dataset and session-wise model-fitting.
-- Construct intersession R^2 matrices for evaluating single-voxel tuning.
 - Explain important command-line args.
 - Polish notebook.
 - Document individual source code files and notebooks.
