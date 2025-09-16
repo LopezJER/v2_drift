@@ -1,6 +1,6 @@
 # 🧠 Characterizing Drift in V2 with Texture-Based Model
 
-This pipeline extracts texture features, applies PCA, maps receptive fields, and fits a texture-based model to analyze representational drift in area V2 of the visual cortex. This is based on [Henderson's texture model source code](https://github.com/mmhenderson/texturemodel), which I've optimized for Colab workflows.
+This pipeline extracts texture features, applies PCA, maps receptive fields, and fits a texture-based model in area V2 of the visual cortex. Much of the code is based on [Henderson's texture model source code](https://github.com/mmhenderson/texturemodel), which we've modified and optimized for Colab and for representational drift analysis.
   
 ### 📌 Quick Navigation
 - [🔍 1. Feature Extraction](#-1-feature-extraction)
@@ -8,12 +8,6 @@ This pipeline extracts texture features, applies PCA, maps receptive fields, and
 - [🎯 3. pRF Fits](#-3-prf-fits)
 - [🧩 4. Model Fitting](#-4-model-fitting)
 
----
-## 📌 TO-DO
-- Explain important command-line args.
-- Polish notebook.
-- Document individual source code files and notebooks.
-- Comment edited versions of Maggie's functions
 
 ## 🔍 1. Feature Extraction
 
