@@ -42,6 +42,8 @@ def run_pca_each_prf(raw_filename, pca_filename, \
             raise RuntimeError('Looking at %s for precomputed features, not found.'%fn)   
         with h5py.File(fn, 'r') as data_set:
             dsize = data_set['/features'].shape
+            print("**************")
+            print(dsize)
             data_set.close() 
 
         n_trials, nf, n_prfs_tmp = dsize

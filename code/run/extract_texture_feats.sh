@@ -31,7 +31,7 @@ n_sf=4
 batch_size=1000
 which_prf_grid=5
 
-sublist=(2)
+sublist=(1)
 
 # for subj in ${sublist[@]}
 # do
@@ -42,13 +42,13 @@ sublist=(2)
 # done
 
 max_pc_to_retain=100
-min_pct_var=95
+min_pct_var=90
 pca_type=pcaHL
 save_weights=1
 
 for subject in ${sublist[@]}
 do
     
-    python3 pca_texture_feats.py --subject $subject --debug $debug --max_pc_to_retain $max_pc_to_retain --min_pct_var $min_pct_var --pca_type $pca_type --which_prf_grid $which_prf_grid --save_weights $save_weights 
+    python3 pca_texture_feats.py --subject $subject --debug $debug --max_pc_to_retain $max_pc_to_retain --min_pct_var $min_pct_var --pca_type $pca_type --which_prf_grid $which_prf_grid --min_pct_var $min_pct_var --save_weights $save_weights 
 
 done

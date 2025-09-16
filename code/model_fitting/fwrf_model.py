@@ -231,7 +231,7 @@ class encoding_model():
                         voxel_data_trn, \
                         image_inds_holdout, \
                         voxel_data_holdout):
-                
+        print("Voxel_data_trn****", voxel_data_trn.shape)
         self.voxel_data_trn = voxel_data_trn;
         self.voxel_data_holdout = voxel_data_holdout;
         
@@ -371,10 +371,11 @@ class encoding_model():
             out_data_use = self.voxel_data_holdout[trials_use_holdout,:]
         else:
             trn_data_use = self.voxel_data_trn
+            print('Hello there, ', trn_data_use.shape)
             out_data_use = self.voxel_data_holdout
 
         # check how many trials we're left with now...
-        if trn_data_use.shape[0]==0 or out_data_use.shape[0]==0:
+        if trn_data_use.shape[0]==0:
             # if insufficient trials to work with this pRF - skip it.
             # this only happens when the trial counts are subsampled in various control analyses.
             assert(self.best_model_each_voxel is not None) # this can never happen when we are actually fitting pRFs.

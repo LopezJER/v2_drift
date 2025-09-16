@@ -84,9 +84,14 @@ def get_full_save_name(args):
                 model_name += '_ridge'
             else:
                 model_name += '_OLS'
+            if args.single_sess!=-1:
+                model_name += f'_session_{args.single_sess+1}'
+
+            
             model_name += '_%dori_%dsf'%(args.n_ori_pyr, args.n_sf_pyr)  
             if args.pyr_pca_type is not None:
                 model_name += '_%s'%args.pyr_pca_type
+            
               
             if not args.group_all_hl_feats:
                 model_name += '_allsubsets'
@@ -216,28 +221,28 @@ def get_full_save_name(args):
 
 
 def get_save_path(model_name, args):
-    
     # choose where to save results of fitting - always making a new file w current timestamp.
-    # add these suffixes to the file name if it's one of the control analyses
-    if args.shuffle_images_once==True:
-        model_name = model_name + '_SHUFFLEIMAGES'
-    if args.random_images==True:
-        model_name = model_name + '_RANDOMIMAGES'
-    if args.random_voxel_data==True:
-        model_name = model_name + '_RANDOMVOXELDATA'
+    if args.shuffle_images_once:
+        model_name += '_SHUFFLEIMAGES'
+    if args.random_images:
+        model_name += '_RANDOMIMAGES'
+    if args.random_voxel_data:
+        model_name += '_RANDOMVOXELDATA'
+    if args.single_val_sess !=-1:
+        model_name += f'_validated_on_session_{args.single_val_sess+1}'
+    print(">>>>>>" , args.single_val_sess)
     
     save_fits_path = default_paths.save_fits_path
     if args.volume_space:
-        subject_dir = os.path.join(save_fits_path, 'S%02d'%args.subject)
+        subject_dir = os.path.join(save_fits_path, f'S{args.subject:02d}')
     else:
-        subject_dir = os.path.join(save_fits_path,'S%02d_surface'%args.subject)
+        subject_dir = os.path.join(save_fits_path, f'S{args.subject:02d}_surface')
     
-    if args.from_scratch:
+    if args.from_scratch or args.single_val_sess != -1:
         timestamp = time.strftime('%b-%d-%Y_%H%M_%S', time.localtime())
         make_new_folder = True
-    elif (args.date_str=='') or (args.date_str=='0'):
-        # load most recent file
-        files_in_dir = os.listdir(os.path.join(subject_dir, model_name))   
+    elif args.date_str in ('', '0'):
+        files_in_dir = os.listdir(os.path.join(subject_dir, model_name))
         if not args.debug:
             my_dates = [f for f in files_in_dir if 'ipynb' not in f and 'DEBUG' not in f]
         else:
@@ -247,31 +252,80 @@ def get_save_path(model_name, args):
             my_dates.sort(key=lambda date: datetime.strptime(date, "%b-%d-%Y_%H%M_%S"))
         except:
             my_dates.sort(key=lambda date: datetime.strptime(date, "%b-%d-%Y_%H%M"))
-        most_recent_date = my_dates[-1]
-        timestamp = most_recent_date
+        timestamp = my_dates[-1]
         make_new_folder = False
     else:
-        # if you specified an existing timestamp, then won't try to make new folder, need to find existing one.
         timestamp = args.date_str
         make_new_folder = False
         
-    print ("Time Stamp: %s" % timestamp)  
+    print(f"Time Stamp: {timestamp}")  
     
-    if args.debug==True:
-        output_dir = os.path.join(subject_dir,model_name,'%s_DEBUG/'%timestamp)
+    if args.debug:
+        output_dir = os.path.join(subject_dir, model_name, f'{timestamp}_DEBUG')
     else:
-        output_dir = os.path.join(subject_dir,model_name,'%s'%timestamp)
+        output_dir = os.path.join(subject_dir, model_name, timestamp)
     if not os.path.exists(output_dir): 
         if make_new_folder:
             os.makedirs(output_dir)
         else:
-            raise ValueError('the path at %s does not exist yet!!'%output_dir)
-        
-    fn2save = os.path.join(output_dir,'all_fit_params.npy')
-    print('\nWill save final output file to %s\n'%output_dir)
-    
+            raise ValueError(f'the path at {output_dir} does not exist yet!!')
+
+    # single canonical file used by both training and resume/validation
+    fn2save = os.path.join(output_dir, 'all_fit_params.npy')
+    print(f'\nWill save final output file to {fn2save}\n')
     return output_dir, fn2save
- 
+
+def get_load_path(model_name, args):
+    # choose where to save results of fitting - always making a new file w current timestamp.
+    if args.shuffle_images_once:
+        model_name += '_SHUFFLEIMAGES'
+    if args.random_images:
+        model_name += '_RANDOMIMAGES'
+    if args.random_voxel_data:
+        model_name += '_RANDOMVOXELDATA'
+    
+    save_fits_path = default_paths.save_fits_path
+    if args.volume_space:
+        subject_dir = os.path.join(save_fits_path, f'S{args.subject:02d}')
+    else:
+        subject_dir = os.path.join(save_fits_path, f'S{args.subject:02d}_surface')
+    
+    if args.from_scratch:
+        timestamp = time.strftime('%b-%d-%Y_%H%M_%S', time.localtime())
+        make_new_folder = True
+    elif args.date_str in ('', '0') or args.single_val_sess != -1:
+        files_in_dir = os.listdir(os.path.join(subject_dir, model_name))
+        if not args.debug:
+            my_dates = [f for f in files_in_dir if 'ipynb' not in f and 'DEBUG' not in f]
+        else:
+            my_dates = [f for f in files_in_dir if 'ipynb' not in f and 'DEBUG' in f]
+            my_dates = [date.split('_DEBUG')[0] for date in my_dates]
+        try:
+            my_dates.sort(key=lambda date: datetime.strptime(date, "%b-%d-%Y_%H%M_%S"))
+        except:
+            my_dates.sort(key=lambda date: datetime.strptime(date, "%b-%d-%Y_%H%M"))
+        timestamp = my_dates[-1]
+        make_new_folder = False
+    else:
+        timestamp = args.date_str
+        make_new_folder = False
+        
+    print(f"Time Stamp: {timestamp}")  
+    
+    if args.debug:
+        output_dir = os.path.join(subject_dir, model_name, f'{timestamp}_DEBUG')
+    else:
+        output_dir = os.path.join(subject_dir, model_name, timestamp)
+    if not os.path.exists(output_dir): 
+        if make_new_folder:
+            os.makedirs(output_dir)
+        else:
+            raise ValueError(f'the path at {output_dir} does not exist yet!!')
+
+    # single canonical file used by both training and resume/validation
+    fn2save = os.path.join(output_dir, 'all_fit_params.npy')
+    print(f'\nWill load output file from {fn2save}\n')
+    return output_dir, fn2save
 def get_lambdas(fitting_types, zscore_features=True, ridge=True):
     
     if ridge==False:
@@ -381,22 +435,20 @@ def load_precomputed_prfs(subject, args):
         saved_prfs_fn = os.path.join(default_paths.save_fits_path, \
                                 'S%02d'%subject,fitting_type_name,date,'all_fit_params.npy')
     elif args.prfs_model_name == 'v2_custom':
-        saved_prfs_fn = '/content/drive/MyDrive/V2_drift/prf_indices/subj01_final_best_prf_indices_V2.npy'
-        print('Loading pre-computed pRF estimates for all voxels from %s' % saved_prfs_fn)
-        best_model_each_voxel = np.load(saved_prfs_fn)
-        return best_model_each_voxel, saved_prfs_fn
+        saved_prfs_fn = '/content/drive/MyDrive/V2_drift/prf_indices/subj01_normalized_final_best_prf_indices_V2.npy'
 
     else:
         raise ValueError('trying to load pre-computed prfs for model %s, not found'%args.prfs_model_name)
 
     print('Loading pre-computed pRF estimates for all voxels from %s'%saved_prfs_fn)
-    out = np.load(saved_prfs_fn, allow_pickle=True).item()
-    if 'prf_grid_inds' in list(out.keys()):
-        best_model_each_voxel = out['prf_grid_inds'][:,0]
-    else:
-        assert(out['average_image_reps']==True)
-        best_model_each_voxel = out['best_params'][5][:,0]
-        assert(out['which_prf_grid']==args.which_prf_grid)
+    out = np.load(saved_prfs_fn, allow_pickle=True)
+    best_model_each_voxel = out.squeeze()  # or use .ravel()
+    # if 'prf_grid_inds' in list(out.keys()):
+    #     best_model_each_voxel = out['prf_grid_inds'][:,0]
+    # else:
+    #     assert(out['average_image_reps']==True)
+    #     best_model_each_voxel = out['best_params'][5][:,0]
+    #     assert(out['which_prf_grid']==args.which_prf_grid)
 
     return best_model_each_voxel, saved_prfs_fn
 
@@ -702,7 +754,8 @@ def make_feature_loaders(args, fitting_types, vi, dnn_layers_use=None):
                                                             do_varpart=args.do_pyr_varpart,\
                                                             group_all_hl_feats=args.group_all_hl_feats, \
                                                             include_solo_models=False, \
-                                                            pca_subject = pca_subject)       
+                                                            pca_subject = pca_subject, \
+                                                            pca_pct_var = args.pca_pct_var)       
             fe.append(feat_loader)
             fe_names.append(ft)
             

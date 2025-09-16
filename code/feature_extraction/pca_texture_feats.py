@@ -17,6 +17,8 @@ os.environ["HDF5_USE_FILE_LOCKING"] = "FALSE"
 Code to perform PCA on features within a given feature space (texture or contour etc).
 PCA is done separately within each pRF position, and the results for all pRFs are saved in a single file.
 """
+# fit_inds_dict = {s: np.load(f"/content/drive/MyDrive/V2_drift/fit_inds_subj{s}.npy")
+#                  for s in range(1,9)}
 
 def run_pca_texture_pyramid(subject=None,
                             image_set=None,
@@ -25,6 +27,8 @@ def run_pca_texture_pyramid(subject=None,
                             min_pct_var=95, max_pc_to_retain=150, \
                             debug=False, which_prf_grid=1, \
                             save_dtype=np.float32, compress=True):
+                            
+    var_str = f"v{min_pct_var}pct"
 
     if subject is not None:
         
@@ -72,7 +76,8 @@ def run_pca_texture_pyramid(subject=None,
     path_raw = default_paths.pyramid_texture_feat_path
     if debug:
         path_raw = os.path.join(path_raw, 'DEBUG')
-    path_pca = os.path.join(path_raw, 'PCA')
+    path_pca = os.path.join(path_raw, f'PCA_{pca_type}_v{min_pct_var}')
+
     if not os.path.exists(path_pca):
         os.makedirs(path_pca)
         
@@ -137,7 +142,9 @@ def run_pca_texture_pyramid(subject=None,
     feature_inds = np.array([feature_column_labels==fi for fi in gets_pca])
 
     max_pc_to_retain_overall = max_pc_to_retain
-    
+
+    pca_filename_list = []
+
     # going to loop over one set of features at a time
     # (this isn't the fastest way but uses less memory at a time)
     for fi, feature_type_name in enumerate(feature_type_names_pca):
@@ -154,18 +161,19 @@ def run_pca_texture_pyramid(subject=None,
         
         if use_precomputed_weights:
             wts_dir = os.path.join(path_pca, 'weights')
-            load_weights_filename = os.path.join(wts_dir,'%s_%dori_%dsf_PCA_%s_only_weights_grid%d.npy'\
-                               %(weights_image_set,n_ori, n_sf, feature_type_name, which_prf_grid))
-            print('loading pre-computed pca weights from %s'%(load_weights_filename))
+            load_weights_filename = os.path.join(wts_dir,
+                '%s_%dori_%dsf_PCA_%s_only_%s_weights_grid%d.npy' %
+                (weights_image_set, n_ori, n_sf, feature_type_name, var_str, which_prf_grid))
+            print('loading pre-computed pca weights from %s' % load_weights_filename)
             w = np.load(load_weights_filename, allow_pickle=True).item()
             pca_wts = w['pca_wts']
             pca_premean = w['pca_premean']
             pca_ncomp = w['pca_ncomp']
-            filename_save = os.path.join(path_pca, '%s_%dori_%dsf_PCA_%s_only_wtsfrom%s_grid%d.h5py'\
-                               %(image_set,n_ori, n_sf, feature_type_name, weights_image_set, which_prf_grid))
+            filename_save = os.path.join(path_pca, '%s_%dori_%dsf_PCA_%s_only_%s_wtsfrom%s_grid%d.h5py' %
+                                         (image_set, n_ori, n_sf, feature_type_name, var_str, weights_image_set, which_prf_grid))
         else:
-            filename_save = os.path.join(path_pca, '%s_%dori_%dsf_PCA_%s_only_grid%d.h5py'\
-                               %(image_set,n_ori, n_sf, feature_type_name, which_prf_grid))
+            filename_save = os.path.join(path_pca, '%s_%dori_%dsf_PCA_%s_only_%s_grid%d.h5py' %
+                                         (image_set, n_ori, n_sf, feature_type_name, var_str, which_prf_grid))
         if save_weights:
             
             pca_wts = np.zeros((n_feat_orig, max_pc_to_retain, n_prfs), dtype=save_dtype)
@@ -254,8 +262,9 @@ def run_pca_texture_pyramid(subject=None,
             wts_dir = os.path.join(path_pca, 'weights')
             if not os.path.exists(wts_dir):
                 os.makedirs(wts_dir)
-            save_weights_filename = os.path.join(wts_dir,'%s_%dori_%dsf_PCA_%s_only_weights_grid%d.npy'\
-                               %(image_set,n_ori, n_sf, feature_type_name, which_prf_grid))
+            save_weights_filename = os.path.join(wts_dir,
+                '%s_%dori_%dsf_PCA_%s_only_%s_weights_grid%d.npy' %
+                (image_set,n_ori, n_sf, feature_type_name, var_str, which_prf_grid))
             wts = {'pca_wts': pca_wts, 'pca_premean': pca_premean, 'pca_ncomp': pca_ncomp}
             print('saving the weights for this pca to %s'%save_weights_filename)
             np.save(save_weights_filename, wts, allow_pickle=True)
@@ -263,15 +272,15 @@ def run_pca_texture_pyramid(subject=None,
         
     # Now going to concatenate all files together, for easier loading later
     if use_precomputed_weights:
-        concat_filename = os.path.join(path_pca, '%s_%dori_%dsf_%s_concat_wtsfrom%s_grid%d.h5py'\
-                                   %(image_set, n_ori, n_sf, pca_type, weights_image_set, which_prf_grid))
-        concat_labels_filename = os.path.join(path_pca, '%s_%dori_%dsf_featurelabels_%s_wtsfrom%s_grid%d.npy'\
-                                   %(image_set, n_ori, n_sf, pca_type, weights_image_set, which_prf_grid))
+        concat_filename = os.path.join(path_pca, '%s_%dori_%dsf_%s_concat_%s_wtsfrom%s_grid%d.h5py' %
+                                       (image_set, n_ori, n_sf, pca_type, var_str, weights_image_set, which_prf_grid))
+        concat_labels_filename = os.path.join(path_pca, '%s_%dori_%dsf_featurelabels_%s_%s_wtsfrom%s_grid%d.npy' %
+                                              (image_set, n_ori, n_sf, pca_type, var_str, weights_image_set, which_prf_grid))
     else:
-        concat_filename = os.path.join(path_pca, '%s_%dori_%dsf_%s_concat_grid%d.h5py'\
-                                       %(image_set, n_ori, n_sf, pca_type, which_prf_grid))
-        concat_labels_filename = os.path.join(path_pca, '%s_%dori_%dsf_featurelabels_%s_grid%d.npy'\
-                                       %(image_set, n_ori, n_sf, pca_type, which_prf_grid))
+        concat_filename = os.path.join(path_pca, '%s_%dori_%dsf_%s_concat_%s_grid%d.h5py' %
+                                       (image_set, n_ori, n_sf, pca_type, var_str, which_prf_grid))
+        concat_labels_filename = os.path.join(path_pca, '%s_%dori_%dsf_featurelabels_%s_%s_grid%d.npy' %
+                                              (image_set, n_ori, n_sf, pca_type, var_str, which_prf_grid))
 
     
     # first grab the raw low-level features (if using)

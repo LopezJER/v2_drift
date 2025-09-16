@@ -108,6 +108,7 @@ class fwrf_feature_loader:
         self.n_ori = kwargs['n_ori'] if 'n_ori' in kwargs.keys() else 4
         self.n_sf = kwargs['n_sf'] if 'n_sf' in kwargs.keys() else 4
         self.pca_type=kwargs['pca_type'] if 'pca_type' in kwargs.keys() else None
+        self.pca_pct_var=kwargs['pca_pct_var'] if 'pca_pct_var' in kwargs.keys() else None
         
         self.group_all_hl_feats=kwargs['group_all_hl_feats'] if 'group_all_hl_feats' in kwargs.keys() else True
         
@@ -123,12 +124,12 @@ class fwrf_feature_loader:
                 texture_feature_utils.get_feature_inds_pca('S%d'%self.pca_subject, self.pca_type, self.which_prf_grid)
                 
             else:
-                self.features_file = os.path.join(feat_path, 'PCA', \
-                                              '%s_%dori_%dsf_%s_concat_grid%d.h5py'%\
+                self.features_file = os.path.join(feat_path, 'PCA_%s_v%d'%(self.pca_type, self.pca_pct_var, ), \
+                                              '%s_%dori_%dsf_%s_concat_v%dpct_grid%d.h5py'%\
                                               (self.image_set, self.n_ori, self.n_sf, \
-                                               self.pca_type, self.which_prf_grid))
+                                               self.pca_type, self.pca_pct_var, self.which_prf_grid))
                 self.feature_column_labels, self.feature_type_names = \
-                    texture_feature_utils.get_feature_inds_pca(self.image_set, self.pca_type, self.which_prf_grid)
+                    texture_feature_utils.get_feature_inds_pca(self.image_set, self.pca_pct_var, self.pca_type, self.which_prf_grid)
         else:
             self.use_pca_feats=False
             # will load from raw array (641 features).
@@ -474,12 +475,16 @@ class fwrf_feature_loader:
         features_in_prf = self.features_each_prf_batch[:,:,index_into_batch]            
        
         assert(features_in_prf.shape[0]==len(image_inds))
-        assert(features_in_prf.shape[1]==self.max_features)
+        # print("********************************")
+        # print(features_in_prf.shape, self.max_features)
+
+        assert(features_in_prf.shape[1]<=self.max_features)
         
-        if hasattr(self,'is_defined_each_prf_batch'):
-            feature_inds_defined = self.is_defined_each_prf_batch[index_into_batch]
-            features_in_prf = features_in_prf[:,feature_inds_defined]
-            assert(not np.any(np.isnan(features_in_prf)))
+        if hasattr(self, 'is_defined_each_prf_batch'):
+            full_mask = self.is_defined_each_prf_batch[index_into_batch]  # shape: [max_features]
+            feature_inds_defined = full_mask                              # full-length mask
+            features_in_prf = features_in_prf[:, full_mask]               # sliced input
+            assert not np.any(np.isnan(features_in_prf))
         else:
             feature_inds_defined = np.ones((self.max_features,), dtype=bool)
                     

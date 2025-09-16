@@ -462,34 +462,91 @@ def get_nii_shape(subject, load_preproc=True):
 
     return brain_nii_shape
 
-def get_voxel_roi_info(subject, volume_space=True, v2_only=True):
+# def get_voxel_roi_info_modified(subject, volume_space=True, v2_only=True):
+#     """
+#     Minimal version of voxel ROI loader, using only prf-visualrois.nii.gz.
+#     Returns mask and voxel indices restricted to V2 (labels 3 and 4) if v2_only is True.
+#     """
+#     roi_path = os.path.join(default_paths.nsd_root,
+#                             f'subj{subject:02d}', 'func1pt8mm', 'roi')
+#     fn = os.path.join(roi_path, 'prf-visualrois.nii.gz')
+
+#     # Load and flatten ROI map
+#     prf_labels = nib.load(fn).get_fdata().flatten()
+#     brain_nii_shape = nib.load(fn).shape
+
+#     # Filter for V2 (labels 3 and 4) or all retinotopic areas (>0)
+#     if v2_only:
+#         voxel_mask = np.isin(prf_labels, [3, 4])
+#     else:
+#         voxel_mask = prf_labels > 0
+
+#     voxel_idx = np.where(voxel_mask)[0]
+#     roi_labels_retino = prf_labels[voxel_mask]
+
+#     # Return dummies for the rest
+#     dummy = np.zeros_like(roi_labels_retino)
+#     ncsnr_full = np.ones_like(roi_labels_retino)  # placeholder
+
+#     return voxel_mask, voxel_idx, [roi_labels_retino, dummy, dummy, dummy], \
+#            ncsnr_full, brain_nii_shape
+
+
+def get_voxel_roi_info(subject, volume_space=True, use_kastner_areas=True, v2_indices_path=None):
     """
-    Minimal version of voxel ROI loader, using only prf-visualrois.nii.gz.
-    Returns mask and voxel indices restricted to V2 (labels 3 and 4) if v2_only is True.
+    Load all ROI info but restrict to V2 voxels provided in `v2_indices_path`.
+    Uses real ROI labels and NCSNR values.
+
+    Returns:
+        voxel_mask (bool array): mask over all brain voxels (True for V2 voxels)
+        voxel_idx (int array): list of V2 voxel indices
+        [roi_labels_retino, face, place, body] (int arrays): true ROI labels for selected voxels
+        ncsnr_full (float array): NCSNR values for all brain voxels (same length as voxel_mask)
+        brain_nii_shape (tuple): shape of the 3D brain volume
     """
-    roi_path = os.path.join(default_paths.nsd_root,
-                            f'subj{subject:02d}', 'func1pt8mm', 'roi')
-    fn = os.path.join(roi_path, 'prf-visualrois.nii.gz')
+    # Load v2 voxel indices
+    if v2_indices_path == None:
+      v2_indices = np.load('/content/drive/MyDrive/V2_drift/v2_indices.npy')
+      print(f"Loaded {len(v2_indices)} V2 voxel indices from {v2_indices_path}")
 
-    # Load and flatten ROI map
-    prf_labels = nib.load(fn).get_fdata().flatten()
-    brain_nii_shape = nib.load(fn).shape
+    # Paths
+    roi_path = os.path.join(default_paths.nsd_root, 'nsddata', 'ppdata', f'subj{subject:02d}', 'func1pt8mm', 'roi')
+    beta_path = os.path.join(default_paths.beta_root, f'subj{subject:02d}', 'func1pt8mm', 'betas_fithrf_GLMdenoise_RR', 'ncsnr.nii.gz')
 
-    # Filter for V2 (labels 3 and 4) or all retinotopic areas (>0)
-    if v2_only:
-        voxel_mask = np.isin(prf_labels, [3, 4])
-    else:
-        voxel_mask = prf_labels > 0
+    # Load full ROI label maps
+    prf_labels_full = nsd_utils.load_from_nii(os.path.join(roi_path, 'prf-visualrois.nii.gz')).flatten()
+    kast_labels_full = nsd_utils.load_from_nii(os.path.join(roi_path, 'Kastner2015.nii.gz')).flatten()
+    face_labels_full = nsd_utils.load_from_nii(os.path.join(roi_path, 'floc-faces.nii.gz')).flatten()
+    place_labels_full = nsd_utils.load_from_nii(os.path.join(roi_path, 'floc-places.nii.gz')).flatten()
+    body_labels_full = nsd_utils.load_from_nii(os.path.join(roi_path, 'floc-bodies.nii.gz')).flatten()
+    ncsnr_full = nsd_utils.load_from_nii(beta_path).flatten()
 
-    voxel_idx = np.where(voxel_mask)[0]
-    roi_labels_retino = prf_labels[voxel_mask]
+    # Save shape for reference
+    brain_nii_shape = nsd_utils.load_from_nii(os.path.join(roi_path, 'prf-visualrois.nii.gz')).shape
 
-    # Return dummies for the rest
-    dummy = np.zeros_like(roi_labels_retino)
-    ncsnr_full = np.ones_like(roi_labels_retino)  # placeholder
+    # Retinotopic ROI: use Kastner where available, otherwise fall back to prf
+    roi_labels_retino = np.copy(kast_labels_full)
+    prf_mask = prf_labels_full > 0
+    roi_labels_retino[prf_mask] = prf_labels_full[prf_mask]
 
-    return voxel_mask, voxel_idx, [roi_labels_retino, dummy, dummy, dummy], \
-           ncsnr_full, brain_nii_shape
+    # Subset to just V2 indices
+    voxel_mask = np.zeros_like(roi_labels_retino, dtype=bool)
+    voxel_mask[v2_indices] = True
+
+    # Return only the values for the selected V2 indices
+    return (
+        voxel_mask,
+        v2_indices,
+        [
+            roi_labels_retino[v2_indices],
+            face_labels_full[v2_indices],
+            place_labels_full[v2_indices],
+            body_labels_full[v2_indices],
+        ],
+        ncsnr_full,
+        brain_nii_shape
+    )
+
 
 
 # def get_voxel_roi_info(subject, volume_space=True, use_kastner_areas=True, load_preproc=True):
