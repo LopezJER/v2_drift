@@ -6,7 +6,8 @@ This pipeline extracts texture features, applies PCA, maps receptive fields, and
 - [🔍 1. Feature Extraction](#-1-feature-extraction)
 - [📉 2. Principal Component Analysis (PCA)](#-2-principal-component-analysis-pca)
 - [🎯 3. pRF Fits](#-3-prf-fits)
-- [🧩 4. Model Fitting](#-4-model-fitting)
+- [🧩 4. Model Fitting on Whole Dataset](#-4-model-fitting)
+- [5. Session-wise Model Fitting and Cross-Validation](#-5-sessionwise-model-fitting-and-cross-validation)
 
 
 ## 🔍 1. Feature Extraction
@@ -111,4 +112,29 @@ Important Command Line Args:
 - prfs_model_name (str): string name to determine the type of model fits, and the path to the precomputed pRFs. For the current setup, the precomputed pRFs are located in '/content/drive/MyDrive/V2_drift/prf_indices/subj01_normalized_final_best_prf_indices_V2.npy' based on the Notebook from #3. pRF fits
 - pca_pct_var (int): Required variance explained by PCA-derived features
 
+## 🧩 5. Sessionwise Model Fitting and Cross Validation 
+(Experimental)
+
+Fit the model on individual sessions:
+
+```bash
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/fit_pyramid_prfs_single.sh
+```
+
+Cross-validate the model trained on individual sessions on other sessions:
+```bash
+!bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/crossval_pyramid_prfs.sh
+```
+
+
+Run these notebooks to see sessionwise model fitting and cross-validation in action:  
+🔗 [Sessionwise Fitting](https://colab.research.google.com/drive/18T2jaMmlwJdaUtlfQiRveln-mudzOS1U?usp=sharing)
+🔗 [Sessionwise Cross-validation](https://colab.research.google.com/drive/1WlWe-b5wCE-hXvWDo3qIGYWq867n9x50?usp=sharing))
+
+Important Command Line Args:
+- whole_session_split (1/0): enable for sessionwise model fitting or cross-validation
+- single_sess (int, 0-indexed): session number to train model on
+- single_val_sess (int, 0-indexed): session number to validate model on, if any (can be empty if training only)
+- from_scratch (1/0): train from scratch=1, or load previous model=0 (useful for validating an already trained model)
+- do_val (1/0): toggle to do validation; if doing cross-session validation, single_val_sess must be filled.
 
