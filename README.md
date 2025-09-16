@@ -108,17 +108,13 @@ Fit the model using the PCA-compressed features and pRF mappings:
 !bash /content/drive/MyDrive/V2_drift/texturemodel/code/run/fit_pyramid_prfs.sh
 ```
 
-Run a sample model fitting (Subject 1, using PCA features explaining 85 pct of the variance of the original data) on Colab here:  
+Run a sample model fitting (Subject 1, using PCA features explaining 20 pct of the variance of the original data) on Colab here:  
 🔗 [Sample Model Fitting](https://colab.research.google.com/drive/1jvlb9hXbtx8fBxSwuJ8YvPkHq3wlWBPq?authuser=2)
 
----
+Important Command Line Args:
+
+--use_precomputed_prfs (int): whether or not to use precomputed prfs or to make prf fitting part of the training
+--prfs_model_name (str): string name to determine the type of model fits, and the path to the precomputed pRFs. For the current setup, the precomputed pRFs are located in '/content/drive/MyDrive/V2_drift/prf_indices/subj01_normalized_final_best_prf_indices_V2.npy' based on the Notebook from #3. pRF fits
+--pca_pct_var (int): Required variance explained by PCA-derived features
 
 
----
-
-## 🧪 Citation & Acknowledgment
-
-If you use or adapt this codebase, please cite the relevant sources (e.g., **NSD dataset**, **Henderson 2022**).  
-_Citation details to be added here._
-
----
