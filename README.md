@@ -107,8 +107,8 @@ Run a sample model fitting (Subject 1, using PCA features explaining 20 pct of t
 
 Important Command Line Args:
 
---use_precomputed_prfs (int): whether or not to use precomputed prfs or to make prf fitting part of the training
---prfs_model_name (str): string name to determine the type of model fits, and the path to the precomputed pRFs. For the current setup, the precomputed pRFs are located in '/content/drive/MyDrive/V2_drift/prf_indices/subj01_normalized_final_best_prf_indices_V2.npy' based on the Notebook from #3. pRF fits
---pca_pct_var (int): Required variance explained by PCA-derived features
+- use_precomputed_prfs (int): whether or not to use precomputed prfs or to make prf fitting part of the training
+- prfs_model_name (str): string name to determine the type of model fits, and the path to the precomputed pRFs. For the current setup, the precomputed pRFs are located in '/content/drive/MyDrive/V2_drift/prf_indices/subj01_normalized_final_best_prf_indices_V2.npy' based on the Notebook from #3. pRF fits
+- pca_pct_var (int): Required variance explained by PCA-derived features
 
 
