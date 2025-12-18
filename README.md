@@ -131,6 +131,8 @@ Run these notebooks to see sessionwise model fitting and cross-validation in act
 🔗 [Sessionwise Fitting](https://colab.research.google.com/drive/18T2jaMmlwJdaUtlfQiRveln-mudzOS1U?usp=sharing)
 🔗 [Sessionwise Cross-validation](https://colab.research.google.com/drive/1WlWe-b5wCE-hXvWDo3qIGYWq867n9x50?usp=sharing))
 
+Drift Analysis: [https://colab.research.google.com/drive/1R3V7KTRD5CAZW7eV90HJYBaI34CaauZV](https://colab.research.google.com/drive/1R3V7KTRD5CAZW7eV90HJYBaI34CaauZV)
+
 Important Command Line Args:
 - whole_session_split (1/0): enable for sessionwise model fitting or cross-validation
 - single_sess (int, 0-indexed): session number to train model on
